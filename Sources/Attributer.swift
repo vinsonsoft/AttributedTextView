@@ -535,8 +535,12 @@ open class Attributer {
      -parameter font: The UIFont that will be applied
      */
     open func font(_ font: UIFont?) -> Attributer {
-        if font != nil {
-            return fontName(font!.fontName).size(font!.pointSize)
+        guard let font = font else { return self }
+        // Apply the UIFont as-is. Rebuilding it by name breaks system fonts:
+        // UIFont(name: ".SFUI-Regular", ...) resolves to Times New Roman.
+        for range in self.ranges {
+            guard range.location != NSNotFound else { return self }
+            self.attributedText.addAttribute(NSAttributedString.Key.font, value: font, range: range)
         }
         return self
     }
